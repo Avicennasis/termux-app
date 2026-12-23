@@ -132,6 +132,23 @@ recipe's revision. The publisher rejects silent replacement.
 The pinned package source predates current upstream package updates; maintaining
 this curated distribution requires deliberate package/security updates.
 
+### Package recipes newer than the pinned builder
+
+`scripts/avic/packages/<name>/` holds recipes vendored from current upstream
+termux-packages; `configure-packages.py` swaps each one into the pinned checkout.
+
+- **openssh 10.6p2** (from upstream `a5ebb78a0dd7ba11d41bb0f1de52532dd5350d41`):
+  needed for the `mlkem768x25519-sha256` key exchange and `ssh-mldsa44-ed25519`
+  keys. The pinned builder's 10.0p2 cannot read those keys. The recipe and patches
+  are unchanged from upstream and its dependency list matches the pinned recipe,
+  so only `openssh` and `openssh-sftp-server` are published; the dependency DEBs
+  already in the repository are reused. To rebuild just this package in a fresh
+  scratch checkout, run `configure-packages.py`, then the SDK and host-Python
+  setup steps from `build-packages.sh`, then
+  `./build-package.sh -a aarch64 --no-build-unneeded-subpackages openssh`. Audit
+  the output and publish only the two openssh DEBs. Published 2026-12-04 as
+  `10.6p2` (openssh sha256 `07f9f8849ac3e27c2dfff67bbcc2187be0da195752f88888e0f6650667f5e9dd`).
+
 ## Private APK builds
 
 The stable personal APK key is outside Git at
