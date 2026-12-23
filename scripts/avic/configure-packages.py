@@ -105,6 +105,15 @@ replace("packages/termux-tools/build.sh", '\tTERMUX_PKG_CONFFILES="$(cat "$TERMU
         '\tTERMUX_PKG_CONFFILES+=$\'\\netc/termux/mirrors/default\'\n'
         '\tprintf \'Welcome to Termux-Avic!\\nPersonal fork: packages are compiled for com.termuxavic.\\n\' > "$TERMUX_PREFIX/etc/motd"')
 
+# OpenSSH 10.6p2 (ML-KEM key exchange, ssh-mldsa44-ed25519 keys) replaces the
+# pinned builder's 10.0p2. The recipe and patches are vendored unchanged from
+# termux/termux-packages a5ebb78a0dd7ba11d41bb0f1de52532dd5350d41; its
+# dependency list matches the pinned recipe.
+openssh_recipe = root / "packages/openssh"
+assert (openssh_recipe / "build.sh").read_text().count('TERMUX_PKG_VERSION="10.0p2"') == 1
+shutil.rmtree(openssh_recipe)
+shutil.copytree(here / "packages/openssh", openssh_recipe)
+
 # Trust only the personal repository key in this package ecosystem.
 (root / "packages/termux-keyring/build.sh").write_text('''TERMUX_PKG_HOMEPAGE=https://github.com/Avicennasis/termux-app
 TERMUX_PKG_DESCRIPTION="Termux-Avic personal package repository signing key"
